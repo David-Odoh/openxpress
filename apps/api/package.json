@@ -1,0 +1,7 @@
+{
+  "name": "@openxpress/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Fastify API, pg-boss worker and business modules",
+  "license": "MIT"
+}

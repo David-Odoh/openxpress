@@ -1,0 +1,7 @@
+{
+  "name": "@openxpress/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Client-safe Zod schemas and generated API client",
+  "license": "MIT"
+}

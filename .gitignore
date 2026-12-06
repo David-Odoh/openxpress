@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+.next/
+out/
+.expo/
+.turbo/
+*.tsbuildinfo
+
+# Expo prebuild output (generated per company build)
+apps/rider/android/
+apps/rider/ios/
+
+# Secrets and keys (mounted at runtime, never committed)
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.keystore
+*.jks
+google-services.json
+
+# Test and coverage output
+coverage/
+playwright-report/
+test-results/
+
+# Logs
+*.log
+logs/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

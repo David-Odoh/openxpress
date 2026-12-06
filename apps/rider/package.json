@@ -1,0 +1,7 @@
+{
+  "name": "@openxpress/rider",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Expo (React Native) Android rider app",
+  "license": "MIT"
+}

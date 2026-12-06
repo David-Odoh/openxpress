@@ -1,0 +1,7 @@
+{
+  "name": "@openxpress/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Next.js admin, recipient, business and public pages",
+  "license": "MIT"
+}

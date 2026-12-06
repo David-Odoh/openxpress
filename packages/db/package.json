@@ -1,0 +1,7 @@
+{
+  "name": "@openxpress/db",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Drizzle schema and SQL migrations (server only)",
+  "license": "MIT"
+}
