@@ -1,0 +1,12 @@
+pnpm-lock.yaml
+coverage/
+dist/
+.next/
+.expo/
+apps/rider/android/
+apps/rider/ios/
+
+# Planning documents are hand-formatted
+project-scope.md
+tech-stack.md
+implementation-plan.md
