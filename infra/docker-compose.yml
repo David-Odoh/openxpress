@@ -1,0 +1,154 @@
+# Local development stack. Production configuration comes in task 10.5.
+#
+# First run:  pnpm dev:secrets && docker compose up --build
+# Then open:  https://localhost:8443 (web) and https://localhost:8443/api/health (API)
+name: openxpress
+
+x-node-app: &node-app
+  build:
+    context: ..
+    dockerfile: infra/docker/dev.Dockerfile
+  image: openxpress-dev-node
+  working_dir: /app
+  volumes:
+    - ..:/app
+    # Linux node_modules live in volumes so they never mix with the host's.
+    - node_modules:/app/node_modules
+    - node_modules_api:/app/apps/api/node_modules
+    - node_modules_web:/app/apps/web/node_modules
+    - node_modules_rider:/app/apps/rider/node_modules
+    - node_modules_contracts:/app/packages/contracts/node_modules
+    - node_modules_db:/app/packages/db/node_modules
+  depends_on: &node-app-depends
+    deps:
+      condition: service_completed_successfully
+
+x-database-env: &database-env
+  DATABASE_HOST: postgres
+  DATABASE_PORT: '5432'
+  DATABASE_NAME: openxpress
+  DATABASE_USER: openxpress
+  DATABASE_PASSWORD_FILE: /run/secrets/postgres_password
+
+services:
+  postgres:
+    image: postgres:18.7-trixie
+    environment:
+      POSTGRES_DB: openxpress
+      POSTGRES_USER: openxpress
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+    volumes:
+      # PostgreSQL 18+ images keep data under /var/lib/postgresql/<major>/docker.
+      - postgres_data:/var/lib/postgresql
+    ports:
+      # Bound to this machine only, for migrations and database tools.
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U openxpress -d openxpress']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    stop_grace_period: 30s
+
+  # Installs Linux dependencies into the node_modules volumes, then exits.
+  deps:
+    <<: *node-app
+    command: ['pnpm', 'install', '--frozen-lockfile', '--store-dir', '/pnpm-store']
+    volumes:
+      - ..:/app
+      - node_modules:/app/node_modules
+      - node_modules_api:/app/apps/api/node_modules
+      - node_modules_web:/app/apps/web/node_modules
+      - node_modules_rider:/app/apps/rider/node_modules
+      - node_modules_contracts:/app/packages/contracts/node_modules
+      - node_modules_db:/app/packages/db/node_modules
+      - pnpm_store:/pnpm-store
+    depends_on: {}
+
+  api:
+    <<: *node-app
+    command: ['pnpm', '--filter', '@openxpress/api', 'run', 'dev']
+    environment:
+      <<: *database-env
+      PORT: '3001'
+    secrets:
+      - postgres_password
+    depends_on:
+      <<: *node-app-depends
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:3001/api/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  worker:
+    <<: *node-app
+    command: ['pnpm', '--filter', '@openxpress/api', 'run', 'dev:worker']
+    environment:
+      <<: *database-env
+    secrets:
+      - postgres_password
+    depends_on:
+      <<: *node-app-depends
+      postgres:
+        condition: service_healthy
+
+  web:
+    <<: *node-app
+    command: ['pnpm', '--filter', '@openxpress/web', 'run', 'dev']
+    environment:
+      PORT: '3000'
+      # Server-side calls from Next.js go straight to the API container.
+      API_INTERNAL_URL: http://api:3001
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:3000/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Keeps Caddy's local certificate authority, so you trust it only once.
+      - caddy_data:/data
+      - caddy_config:/config
+    ports:
+      - '${HTTPS_PORT:-8443}:443'
+      # Plain HTTP for the rider dev build on a phone, which won't trust the local CA.
+      - '${HTTP_PORT:-8080}:8080'
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:
+  pnpm_store:
+  node_modules:
+  node_modules_api:
+  node_modules_web:
+  node_modules_rider:
+  node_modules_contracts:
+  node_modules_db:

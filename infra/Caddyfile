@@ -1,0 +1,29 @@
+# Local development only. Production HTTPS, log rules and headers come in task 10.5.
+{
+	# Issue certificates from Caddy's own local CA instead of a public one.
+	local_certs
+	# The HTTPS site is reached on a different host port, so don't redirect HTTP to it.
+	auto_https disable_redirects
+}
+
+(routes) {
+	header -Server
+
+	# Browser and rider API calls go straight to Fastify; the API keeps the /api prefix.
+	handle /api/* {
+		reverse_proxy api:3001
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}
+
+https://localhost {
+	import routes
+}
+
+# Rider dev builds on a phone use http://<your LAN IP>:8080.
+http://:8080 {
+	import routes
+}

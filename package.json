@@ -19,7 +19,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test"
+    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test",
+    "dev:secrets": "sh infra/scripts/create-dev-secrets.sh",
+    "dev:up": "docker compose up --build",
+    "dev:down": "docker compose down"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
