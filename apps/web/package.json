@@ -3,5 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "description": "Next.js admin, recipient, business and public pages",
-  "license": "MIT"
+  "license": "MIT",
+  "scripts": {
+    "dev": "node --watch dev-placeholder.mjs"
+  }
 }

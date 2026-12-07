@@ -6,6 +6,8 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "dev": "node --watch src/main.ts",
+    "dev:worker": "node --watch src/worker.ts"
   }
 }
