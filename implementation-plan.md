@@ -43,7 +43,7 @@ Mostly owner decisions and throwaway spikes. Nothing here is production code.
 - [x] **1.3** Docker Compose for local dev: PostgreSQL, API, worker, web, Caddy. Secrets as mounted files.
 - [x] **1.4** Fastify app skeleton: config loading, Zod type provider with response schemas (confirm undeclared fields are stripped), OpenAPI output, health check.
 - [x] **1.5** Pino logging with redaction rules for codes, tokens, OTPs, passwords, contacts and coordinates; token stripping for URL logs.
-- [ ] **1.6** Drizzle setup in `packages/db` with reviewed SQL migrations; Testcontainers test helper.
+- [x] **1.6** Drizzle setup in `packages/db` with reviewed SQL migrations; Testcontainers test helper.
 - [ ] **1.7** Worker process skeleton with pg-boss; helper to enqueue a job inside a Drizzle transaction.
 - [ ] **1.8** Core helpers: transaction-with-order-lock, idempotency-key store (tied to user + action, rejects reuse with different payload), audit event writer (no secrets), status history writer.
 - [ ] **1.9** Crypto module: AES-256-GCM with key versions and record-bound associated data; HMAC lookup with a separate key; key files loaded from mounts.

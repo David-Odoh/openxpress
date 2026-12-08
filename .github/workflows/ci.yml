@@ -33,3 +33,5 @@ jobs:
       - run: pnpm run lint
       - run: pnpm run typecheck
       - run: pnpm run test
+      # Fails if the schema has changes that no migration covers.
+      - run: pnpm --filter @openxpress/db run db:check

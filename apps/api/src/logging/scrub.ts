@@ -37,8 +37,9 @@ const ENDS_WITH = ['lat', 'lng', 'lon', 'latitude', 'longitude', 'pin', 'code'];
 // Keys that match a rule above but are safe: error and HTTP status codes.
 const ALLOWED = new Set(['code', 'statuscode', 'errorcode']);
 
-// Exact keys: request bodies are never logged; PostgreSQL error details contain row values.
-const EXACT = new Set(['body', 'detail']);
+// Exact keys: request bodies are never logged; PostgreSQL error details contain row values;
+// query errors carry the query's parameter values.
+const EXACT = new Set(['body', 'detail', 'params']);
 
 export function isSensitiveKey(key: string): boolean {
   const k = key.toLowerCase().replace(/[_-]/g, '');

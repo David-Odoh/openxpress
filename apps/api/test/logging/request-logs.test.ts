@@ -23,6 +23,7 @@ let app: App;
 
 beforeAll(async () => {
   app = await buildApp(loadConfig({ NODE_ENV: 'test', LOG_LEVEL: 'info' }), {
+    checkReady: () => Promise.resolve(),
     logDestination: { write: (line: string) => lines.push(line) },
   });
 

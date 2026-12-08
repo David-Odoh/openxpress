@@ -14,11 +14,13 @@ import { registerOpenApi } from './plugins/openapi.ts';
 import { healthRoutes } from './routes/health.ts';
 
 export interface BuildAppOptions {
+  /** Resolves when the database (and later other dependencies) can be reached. */
+  readonly checkReady: () => Promise<void>;
   /** Where logs are written; stdout by default. Tests pass an in-memory stream. */
   readonly logDestination?: DestinationStream;
 }
 
-export async function buildApp(config: Config, options: BuildAppOptions = {}) {
+export async function buildApp(config: Config, options: BuildAppOptions) {
   // Typed as Fastify's logger so routes and plugins keep Fastify's default types.
   const loggerInstance: FastifyBaseLogger = createLogger(config, {
     name: 'api',
@@ -34,7 +36,7 @@ export async function buildApp(config: Config, options: BuildAppOptions = {}) {
   registerErrorHandlers(app);
   await registerOpenApi(app);
 
-  await app.register(healthRoutes, { prefix: '/api' });
+  await app.register(healthRoutes, { prefix: '/api', checkReady: options.checkReady });
 
   return app;
 }

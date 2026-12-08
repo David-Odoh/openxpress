@@ -67,6 +67,19 @@ services:
       - pnpm_store:/pnpm-store
     depends_on: {}
 
+  # Applies pending database migrations, then exits. The API and worker wait for it.
+  migrate:
+    <<: *node-app
+    command: ['pnpm', '--filter', '@openxpress/api', 'run', 'db:migrate']
+    environment:
+      <<: *database-env
+    secrets:
+      - postgres_password
+    depends_on:
+      <<: *node-app-depends
+      postgres:
+        condition: service_healthy
+
   api:
     <<: *node-app
     command: ['pnpm', '--filter', '@openxpress/api', 'run', 'dev']
@@ -77,14 +90,14 @@ services:
       - postgres_password
     depends_on:
       <<: *node-app-depends
-      postgres:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test:
         - CMD
         - node
         - -e
-        - "fetch('http://localhost:3001/api/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+        - "fetch('http://localhost:3001/api/health/ready').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
       interval: 10s
       timeout: 5s
       retries: 12
@@ -99,8 +112,8 @@ services:
       - postgres_password
     depends_on:
       <<: *node-app-depends
-      postgres:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   web:
     <<: *node-app

@@ -36,6 +36,7 @@ describe('isSensitiveKey', () => {
     'dropoffPin',
     'body',
     'detail',
+    'params',
   ])('hides %s', (key) => {
     expect(isSensitiveKey(key)).toBe(true);
   });

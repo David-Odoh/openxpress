@@ -1,9 +1,13 @@
 // API process entry point.
 import { buildApp } from './app.ts';
 import { loadConfig } from './config.ts';
+import { connectDatabase, pingDatabase } from './database.ts';
+import { createLogger } from './logging/logger.ts';
 
 const config = loadConfig();
-const app = await buildApp(config);
+const db = connectDatabase(config, 'openxpress-api', createLogger(config, { name: 'api' }));
+const app = await buildApp(config, { checkReady: () => pingDatabase(db) });
+app.addHook('onClose', () => db.$client.end());
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {
