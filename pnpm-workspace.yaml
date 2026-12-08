@@ -1,3 +1,12 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+
+# Dependency install scripts are off unless listed here as true.
+# None are needed: esbuild ships prebuilt binaries as optional packages, and the
+# ssh2, cpu-features and protobufjs scripts (pulled in by Testcontainers) are optional.
+allowBuilds:
+  cpu-features: false
+  esbuild: false
+  protobufjs: false
+  ssh2: false

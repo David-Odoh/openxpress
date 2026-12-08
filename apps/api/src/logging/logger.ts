@@ -54,7 +54,7 @@ export function createLogger(config: Config, options: CreateLoggerOptions): Logg
           route: req.routeOptions?.url,
         }),
         res: (res: LoggedReply) => ({ statusCode: res.statusCode }),
-        err: (err: Error) => scrub(stdSerializers.err(err)),
+        err: (err: Error) => scrub(withoutQueryParams(stdSerializers.err(err))),
       },
     },
     options.destination,
@@ -74,4 +74,17 @@ export function createLogger(config: Config, options: CreateLoggerOptions): Logg
   }
   logger.child = scrubbingChild;
   return logger;
+}
+
+// Drizzle query errors put the query's parameter values in the message (and so in the
+// stack): "Failed query: ...\nparams: +2348000000000,...". Those values can be private.
+const QUERY_PARAMS = /\nparams: .*$/gm;
+
+function withoutQueryParams<T extends { message: string; stack?: string }>(err: T): T {
+  if (!err.message.includes('\nparams: ')) return err;
+  return {
+    ...err,
+    message: err.message.replace(QUERY_PARAMS, '\nparams: [REDACTED]'),
+    stack: err.stack?.replace(QUERY_PARAMS, '\nparams: [REDACTED]'),
+  };
 }
