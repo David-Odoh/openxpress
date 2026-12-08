@@ -7,6 +7,8 @@ import {
 } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 
+import { sanitizeUrl } from './logging/url.ts';
+
 export const errorResponseSchema = z.object({
   error: z.object({
     code: z.string(),
@@ -36,7 +38,7 @@ export function registerErrorHandlers(app: FastifyInstance): void {
     if (isResponseSerializationError(error)) {
       // A handler returned data that doesn't match its response schema: a server bug.
       request.log.error(
-        { method: error.method, url: error.url, issues: error.cause.issues },
+        { method: error.method, url: sanitizeUrl(error.url), issues: error.cause.issues },
         'response does not match its schema',
       );
       return reply.code(500).send(internalError());

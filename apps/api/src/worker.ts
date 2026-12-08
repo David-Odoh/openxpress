@@ -1,10 +1,15 @@
-// Placeholder worker so `docker compose up` works before task 1.7 adds pg-boss.
+// Worker process entry point. pg-boss is added in task 1.7.
+import { loadConfig } from './config.ts';
+import { createLogger } from './logging/logger.ts';
+
+const log = createLogger(loadConfig(), { name: 'worker' });
 const keepAlive = setInterval(() => undefined, 60_000);
 
-process.stdout.write('worker placeholder started\n');
+log.info('worker started');
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {
+    log.info({ signal }, 'shutting down');
     clearInterval(keepAlive);
     process.exit(0);
   });
