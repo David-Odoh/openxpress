@@ -2,6 +2,10 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "types": ["node"]
+    "types": ["node"],
+    // Node runs .ts files directly (type stripping): imports keep their .ts extension
+    // and only syntax that can be erased is allowed.
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true
   }
 }
